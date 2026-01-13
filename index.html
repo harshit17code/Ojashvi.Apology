@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;500&family=Patrick+Hand&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #0f2027; 
+            background: linear-gradient(to top, #000000, #1a2a6c, #b21f1f, #fdbb2d);
+            height: 100%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        canvas {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* --- Titles --- */
+        #title-container {
+            position: absolute;
+            top: 25%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 2;
+            pointer-events: none; /* Let clicks pass through to button */
+            width: 90%;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(3rem, 10vw, 8rem); /* Responsive size */
+            color: #fff;
+            text-shadow: 0 0 10px #fff, 0 0 20px #ff00de, 0 0 30px #ff00de;
+            opacity: 0;
+            animation: fadeIn 3s ease-in-out forwards;
+            animation-delay: 1.5s;
+            margin: 0;
+        }
+
+        p.subtitle {
+            color: #fff;
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            letter-spacing: 3px;
+            margin-top: 10px;
+            opacity: 0;
+            animation: fadeIn 3s ease-in-out forwards;
+            animation-delay: 2.5s;
+            text-transform: uppercase;
+        }
+
+        /* --- The Button --- */
+        #open-letter-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 15px 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #fff;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 50px;
+            z-index: 10;
+            opacity: 0;
+            animation: fadeInBtn 2s ease-in-out forwards;
+            animation-delay: 4s; /* Appears last */
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        #open-letter-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.6);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        /* --- The Letter Modal --- */
+        #letter-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        #letter-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .paper {
+            background: #fffdf0; /* Paper color */
+            width: 90%;
+            max-width: 600px;
+            padding: 40px;
+            border-radius: 5px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            transform: scale(0.5) translateY(50px);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        #letter-overlay.active .paper {
+            transform: scale(1) translateY(0);
+        }
+
+        .paper-content {
+            font-family: 'Patrick Hand', cursive; /* Handwriting font */
+            font-size: 1.3rem;
+            color: #333;
+            line-height: 1.8;
+            white-space: pre-wrap; /* Keeps formatting */
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #aaa;
+            transition: color 0.3s;
+        }
+        .close-btn:hover { color: #000; }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        @keyframes fadeInBtn {
+            to { opacity: 1; }
+        }
+        
+        .sparkle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite ease-in-out;
+            pointer-events: none;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="title-container">
+        <h1>I'm Sorry</h1>
+        <p class="subtitle">Here is a whole garden for you</p>
+    </div>
+
+    <button id="open-letter-btn">Read My Letter</button>
+
+    <div id="letter-overlay">
+        <div class="paper">
+            <span class="close-btn" onclick="closeLetter()">&times;</span>
+            <div class="paper-content">
+Babyyyy,
+
+I am truly, deeply sorry for hurting you and I feel so foolish. I was really, really careless and I brought up something that reminded you of a moment where I should have done better.
+
+Ik flower ki koi baat hi nhi thi and tbh when i was with you i was too much overwhelmed that I didn’t think clearly at that time and that was careless of me. But that doesn’t take away the fact that i lovee youu soo deeply.
+
+The flower I sent i sent you with love and I’m sorry that my poor choice of words made you doubt that. You mean everything to me and it hurts me to know that I caused you pain. Everything I do, every effort I make, is because I love you and want you to feel cherished, valued, and happy.
+
+I promise to be more mindful, more expressive, and more deserving of your love because you truly mean the world to me. I make mistakes but i hope you see my heart behind my mistakes. 
+
+I am really, deeply sorry and I love you more than I can put into words. I choose you every day, even on the days I mess up. Please don’t ever doubt how much you matter to me.
+
+I am yours, with all my heart.
+            </div>
+        </div>
+    </div>
+    
+    <canvas id="garden"></canvas>
+
+    <script>
+        // --- Modal Logic ---
+        const btn = document.getElementById('open-letter-btn');
+        const overlay = document.getElementById('letter-overlay');
+
+        btn.addEventListener('click', () => {
+            overlay.classList.add('active');
+        });
+
+        function closeLetter() {
+            overlay.classList.remove('active');
+        }
+
+        // Close if clicked outside paper
+        overlay.addEventListener('click', (e) => {
+            if(e.target === overlay) {
+                closeLetter();
+            }
+        });
+
+
+        // --- Garden Logic ---
+        const canvas = document.getElementById('garden');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let plants = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const palettes = [
+            ['#FF0055', '#FF5599', '#FF99CC', '#FFFFFF'], 
+            ['#FF9900', '#FFCC00', '#FFFF00', '#FFFFFF'], 
+            ['#00CCFF', '#0066FF', '#0000FF', '#FFFFFF'], 
+            ['#9900FF', '#CC66FF', '#FF00FF', '#FFFFFF']
+        ];
+
+        class Flower {
+            constructor(x, y, maxH) {
+                this.x = x;
+                this.y = y;
+                this.maxHeight = maxH;
+                this.height = 0;
+                this.growthSpeed = Math.random() * 0.5 + 0.2;
+                this.stemColor = `hsl(${100 + Math.random() * 40}, 60%, ${20 + Math.random() * 20}%)`;
+                this.angle = 0;
+                this.targetAngle = (Math.random() - 0.5) * 0.2; 
+                this.bloomed = false;
+                this.bloomSize = 0;
+                this.maxBloomSize = Math.random() * 15 + 10;
+                this.palette = palettes[Math.floor(Math.random() * palettes.length)];
+                this.petalCount = Math.floor(Math.random() * 5) + 5;
+                this.swaySpeed = Math.random() * 0.02 + 0.01;
+                this.swayOffset = Math.random() * Math.PI * 2;
+            }
+
+            grow() {
+                if (this.height < this.maxHeight) {
+                    this.height += this.growthSpeed;
+                    this.x += Math.sin(this.height * 0.05 + this.targetAngle) * 0.2;
+                } else {
+                    this.bloomed = true;
+                }
+            }
+
+            bloom() {
+                if (this.bloomed && this.bloomSize < this.maxBloomSize) {
+                    this.bloomSize += 0.1;
+                }
+            }
+
+            draw() {
+                const sway = Math.sin(Date.now() * 0.001 * this.swaySpeed + this.swayOffset) * 5;
+
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.quadraticCurveTo(
+                    this.x + sway, 
+                    this.y - this.height / 2, 
+                    this.x + sway + (this.height * this.targetAngle), 
+                    this.y - this.height
+                );
+                ctx.strokeStyle = this.stemColor;
+                ctx.lineWidth = Math.max(1, 4 - (this.height / this.maxHeight) * 3);
+                ctx.stroke();
+
+                if (this.height > 30) this.drawLeaf(this.x, this.y - this.height * 0.3, 1, sway);
+                if (this.height > 60) this.drawLeaf(this.x, this.y - this.height * 0.6, -1, sway);
+
+                if (this.bloomed) {
+                    const flowerX = this.x + sway + (this.height * this.targetAngle);
+                    const flowerY = this.y - this.height;
+                    
+                    ctx.save();
+                    ctx.translate(flowerX, flowerY);
+                    
+                    for (let i = 0; i < this.petalCount; i++) {
+                        ctx.rotate((Math.PI * 2) / this.petalCount);
+                        ctx.fillStyle = this.palette[i % this.palette.length];
+                        ctx.beginPath();
+                        ctx.ellipse(0, -this.bloomSize, this.bloomSize * 0.5, this.bloomSize * 1.5, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.bloomSize * 0.3, 0, Math.PI * 2);
+                    ctx.fillStyle = "#FFD700"; 
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            drawLeaf(x, y, dir, sway) {
+                ctx.beginPath();
+                ctx.fillStyle = this.stemColor;
+                ctx.moveTo(x, y);
+                ctx.quadraticCurveTo(x + (10 * dir) + sway, y - 5, x + (20 * dir) + sway, y - 10);
+                ctx.quadraticCurveTo(x + (10 * dir) + sway, y + 5, x, y);
+                ctx.fill();
+            }
+        }
+
+        function createSparkles() {
+            const sparkleCount = 50;
+            for(let i=0; i<sparkleCount; i++) {
+                const div = document.createElement('div');
+                div.className = 'sparkle';
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.top = Math.random() * 100 + 'vh';
+                div.style.animationDelay = Math.random() * 5 + 's';
+                document.body.appendChild(div);
+            }
+        }
+
+        function initGarden() {
+            plants = [];
+            const numberOfFlowers = Math.floor(width / 15);
+            for (let i = 0; i < numberOfFlowers; i++) {
+                plants.push(new Flower(
+                    Math.random() * width, 
+                    height + Math.random() * 20, 
+                    100 + Math.random() * (height * 0.6)
+                ));
+            }
+            createSparkles();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            plants.forEach(plant => {
+                plant.grow();
+                plant.bloom();
+                plant.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        initGarden();
+        animate();
+    </script>
+</body>
+</html>
